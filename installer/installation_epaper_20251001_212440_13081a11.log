@@ -1,0 +1,8 @@
+[2025-10-01 21:24:40] ePaper One-Click Installer Started
+[2025-10-01 21:24:40] Starting installation for customer: Demo Company
+[2025-10-01 21:24:40] Validating system requirements...
+[2025-10-01 21:24:40] ✓ PHP >= 7.4
+[2025-10-01 21:24:40] ✓ MySQL Extension
+[2025-10-01 21:24:40] ✓ GD Extension
+[2025-10-01 21:24:40] ✓ cURL Extension
+[2025-10-01 21:24:40] Installation failed: System requirement not met: ZIP Extension

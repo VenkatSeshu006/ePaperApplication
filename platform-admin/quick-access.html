@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Admin - Quick Access</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+        .list-group-item {
+            border: none;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+        }
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px);
+        }
+        .list-group-item a {
+            color: #333;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .list-group-item a:hover {
+            color: #667eea;
+        }
+        .badge-new {
+            background-color: #28a745;
+            color: white;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .icon {
+            width: 30px;
+            text-align: center;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-newspaper"></i> ePaper SaaS - Platform Admin Quick Access</h1>
+        
+        <div class="row">
+            <!-- Authentication -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-lock"></i> Authentication</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="login.php">
+                                <span><i class="fas fa-sign-in-alt icon"></i> Login Page</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="index.php">
+                                <span><i class="fas fa-tachometer-alt icon"></i> Dashboard</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Support Tickets -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-life-ring"></i> Support Tickets <span class="badge badge-new">NEW</span></h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="support/index.php">
+                                <span><i class="fas fa-ticket-alt icon"></i> All Tickets</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="support/open.php">
+                                <span><i class="fas fa-folder-open icon"></i> Open Tickets</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="support/in-progress.php">
+                                <span><i class="fas fa-spinner icon"></i> In Progress</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="support/resolved.php">
+                                <span><i class="fas fa-check-circle icon"></i> Resolved</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Analytics & Reports -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Analytics & Reports <span class="badge badge-new">NEW</span></h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="analytics/platform.php">
+                                <span><i class="fas fa-chart-line icon"></i> Platform Analytics</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="analytics/usage.php">
+                                <span><i class="fas fa-database icon"></i> Usage Reports</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="analytics/performance.php">
+                                <span><i class="fas fa-tachometer-alt icon"></i> Performance Metrics</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- System Settings -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-cog"></i> System Settings <span class="badge badge-new">NEW</span></h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="settings/platform.php">
+                                <span><i class="fas fa-sliders-h icon"></i> Platform Settings</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="settings/admins.php">
+                                <span><i class="fas fa-user-shield icon"></i> Platform Admins</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="settings/email-templates.php">
+                                <span><i class="fas fa-envelope icon"></i> Email Templates</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Audit & Notifications -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Audit & Notifications <span class="badge badge-new">NEW</span></h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="audit-logs.php">
+                                <span><i class="fas fa-history icon"></i> Audit Logs</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="notifications.php">
+                                <span><i class="fas fa-bell icon"></i> Notifications</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Customer Management -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-users"></i> Customer Management</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="customers/index.php">
+                                <span><i class="fas fa-list icon"></i> All Customers</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="customers/create.php">
+                                <span><i class="fas fa-user-plus icon"></i> Add Customer</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="customers/dashboard.php">
+                                <span><i class="fas fa-chart-pie icon"></i> Customer Dashboard</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="customers/storage.php">
+                                <span><i class="fas fa-hdd icon"></i> Storage Management</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Subscription Plans -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-tags"></i> Subscription Plans</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="subscriptions/plans.php">
+                                <span><i class="fas fa-list icon"></i> All Plans</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="subscriptions/create.php">
+                                <span><i class="fas fa-plus-circle icon"></i> Create Plan</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="subscriptions/index.php">
+                                <span><i class="fas fa-calendar-check icon"></i> Subscriptions</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="subscriptions/dashboard.php">
+                                <span><i class="fas fa-chart-area icon"></i> Subscription Dashboard</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Payment Management -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-credit-card"></i> Payment Management</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="billing/analytics.php">
+                                <span><i class="fas fa-chart-bar icon"></i> Payment Analytics</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="billing/transactions.php">
+                                <span><i class="fas fa-receipt icon"></i> Transactions</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="billing/dashboard.php">
+                                <span><i class="fas fa-wallet icon"></i> Billing Dashboard</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- System Monitoring -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-server"></i> System Monitoring</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <a href="monitoring/server.php">
+                                <span><i class="fas fa-microchip icon"></i> Server Usage</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                        <li class="list-group-item">
+                            <a href="monitoring/storage.php">
+                                <span><i class="fas fa-database icon"></i> Storage Management</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <p class="text-white">
+                <i class="fas fa-info-circle"></i> 
+                Quick access to all Platform Admin pages. 
+                <a href="VERIFICATION_CHECKLIST.md" class="text-white" style="text-decoration: underline;">View Verification Checklist</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
