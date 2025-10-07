@@ -4,47 +4,22 @@
  * Handles routing between platform admin and tenant sites
  */
 
-// Enable error reporting for debugging
-if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
-    error_reporting(E_ALL);
-    ini_set('display_errors', 1);
-}
-
 require_once __DIR__ . '/shared/config/platform_config.php';
 require_once __DIR__ . '/shared/classes/TenantManager.php';
-
-// Debug mode - set to true to see routing debug info
-$debugMode = isset($_GET['debug']) && $_GET['debug'] === '1';
-
-if ($debugMode) {
-    echo "<pre>";
-    echo "=== ROUTING DEBUG ===\n";
-    echo "REQUEST_URI: " . $_SERVER['REQUEST_URI'] . "\n";
-    echo "SCRIPT_NAME: " . $_SERVER['SCRIPT_NAME'] . "\n";
-}
 
 // Get the requested path
 $requestUri = $_SERVER['REQUEST_URI'];
 $requestPath = parse_url($requestUri, PHP_URL_PATH);
 
+// Remove base path if running in subdirectory
+$basePath = '/epaper-saas/';
+if (strpos($requestPath, $basePath) === 0) {
+    $requestPath = substr($requestPath, strlen($basePath));
+}
+
 // Clean up path
 $requestPath = trim($requestPath, '/');
 $pathParts = explode('/', $requestPath);
-
-if ($debugMode) {
-    echo "Cleaned Path: $requestPath\n";
-    echo "Path Parts: " . implode(' | ', $pathParts) . "\n";
-    echo "===================\n";
-    echo "</pre>";
-}
-
-// Skip routing for actual files (images, css, js, etc.)
-$fileExtension = pathinfo($requestPath, PATHINFO_EXTENSION);
-$skipExtensions = ['php', 'css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'svg', 'ico', 'woff', 'woff2', 'ttf', 'eot'];
-if ($fileExtension && in_array(strtolower($fileExtension), $skipExtensions) && $pathParts[0] !== 'pricing.php' && $pathParts[0] !== 'checkout.php' && $pathParts[0] !== 'signup.php') {
-    // Let Apache handle actual files
-    return false;
-}
 
 // Determine routing
 if (empty($requestPath) || $requestPath === 'index.php') {
@@ -53,26 +28,12 @@ if (empty($requestPath) || $requestPath === 'index.php') {
 } elseif ($pathParts[0] === 'platform-admin') {
     // Route to platform admin
     routeToPlatformAdmin();
-} elseif ($pathParts[0] === 'pricing.php' || $pathParts[0] === 'pricing') {
-    // Route to pricing page
-    include __DIR__ . '/pricing.php';
-    exit;
-} elseif ($pathParts[0] === 'checkout.php' || $pathParts[0] === 'checkout') {
-    // Route to checkout page
-    include __DIR__ . '/checkout.php';
-    exit;
-} elseif ($pathParts[0] === 'signup.php' || $pathParts[0] === 'signup') {
-    // Route to signup page
-    include __DIR__ . '/signup.php';
-    exit;
-} elseif (!empty($pathParts[0])) {
-    // Try to route to tenant by path: /tenant_name or /tenant_name/admin
-    $tenantIdentifier = $pathParts[0];
-    $isAdminRequest = isset($pathParts[1]) && $pathParts[1] === 'admin';
-    routeToTenantByPath($tenantIdentifier, $isAdminRequest, array_slice($pathParts, $isAdminRequest ? 2 : 1));
+} elseif ($pathParts[0] === 'tenants' && isset($pathParts[1])) {
+    // Route to specific tenant
+    routeToTenant($pathParts[1]);
 } else {
-    // Show 404
-    show404();
+    // Try to find tenant by subdomain or show 404
+    trySubdomainRouting();
 }
 
 function showPlatformHomepage() {
@@ -290,77 +251,6 @@ function routeToTenant($subdomain) {
         // Change to tenant directory and include their application
         chdir($tenantPath);
         include $tenantPath . 'index.php';
-        
-    } catch (Exception $e) {
-        show404('Error loading tenant: ' . $e->getMessage());
-    }
-}
-
-/**
- * Route to tenant using path-based routing
- * Example: /amrutha or /amrutha/admin
- */
-function routeToTenantByPath($tenantIdentifier, $isAdminRequest = false, $additionalPath = []) {
-    try {
-        $tenantManager = new TenantManager();
-        $tenant = $tenantManager->getTenantBySubdomain($tenantIdentifier);
-        
-        if (!$tenant) {
-            show404("Tenant '$tenantIdentifier' not found");
-            return;
-        }
-        
-        // Set tenant context
-        $tenantManager->setCurrentTenant($tenant['id']);
-        
-        // Build the ePaper application path
-        $epaperBasePath = __DIR__ . '/ePaper/';
-        
-        if ($isAdminRequest) {
-            // Admin request: /tenant_name/admin
-            $adminIndexPath = $epaperBasePath . 'admin/index.php';
-            
-            if (!file_exists($adminIndexPath)) {
-                show404('Tenant admin application not found');
-                return;
-            }
-            
-            // Set up environment for ePaper admin
-            $_SERVER['SCRIPT_NAME'] = '/' . $tenantIdentifier . '/admin/index.php';
-            $_SERVER['PHP_SELF'] = '/' . $tenantIdentifier . '/admin/index.php';
-            
-            // Define tenant-specific constants
-            define('TENANT_SUBDOMAIN', $tenantIdentifier);
-            define('TENANT_ID', $tenant['id']);
-            define('TENANT_BASE_PATH', '/' . $tenantIdentifier . '/');
-            define('TENANT_ADMIN_PATH', '/' . $tenantIdentifier . '/admin/');
-            
-            // Change working directory and include admin
-            chdir($epaperBasePath . 'admin/');
-            include $adminIndexPath;
-            
-        } else {
-            // Public request: /tenant_name
-            $publicIndexPath = $epaperBasePath . 'public/index.php';
-            
-            if (!file_exists($publicIndexPath)) {
-                show404('Tenant public application not found');
-                return;
-            }
-            
-            // Set up environment for ePaper public
-            $_SERVER['SCRIPT_NAME'] = '/' . $tenantIdentifier . '/index.php';
-            $_SERVER['PHP_SELF'] = '/' . $tenantIdentifier . '/index.php';
-            
-            // Define tenant-specific constants
-            define('TENANT_SUBDOMAIN', $tenantIdentifier);
-            define('TENANT_ID', $tenant['id']);
-            define('TENANT_BASE_PATH', '/' . $tenantIdentifier . '/');
-            
-            // Change working directory and include public site
-            chdir($epaperBasePath . 'public/');
-            include $publicIndexPath;
-        }
         
     } catch (Exception $e) {
         show404('Error loading tenant: ' . $e->getMessage());
