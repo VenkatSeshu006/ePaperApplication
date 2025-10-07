@@ -4,6 +4,12 @@
  * Handles all payment gateway operations and routing
  */
 
+// Require payment gateway implementations
+require_once __DIR__ . '/PaymentGatewayInterface.php';
+require_once __DIR__ . '/StripePaymentGateway.php';
+require_once __DIR__ . '/PayPalPaymentGateway.php';
+require_once __DIR__ . '/RazorpayPaymentGateway.php';
+
 class PaymentGatewayManager {
     private $pdo;
     private $gateways = [];

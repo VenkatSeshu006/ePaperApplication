@@ -219,6 +219,11 @@ class StorageManager {
             
             // Format storage sizes
             foreach ($tenants as &$tenant) {
+                // Ensure numeric values are not null
+                $tenant['storage_used'] = $tenant['storage_used'] ?? 0;
+                $tenant['storage_limit'] = $tenant['storage_limit'] ?? 0;
+                $tenant['usage_percentage'] = $tenant['usage_percentage'] ?? 0;
+                
                 $tenant['formatted_used'] = $this->formatStorageSize($tenant['storage_used']);
                 $tenant['formatted_limit'] = $this->formatStorageSize($tenant['storage_limit']);
                 $tenant['is_over_limit'] = $tenant['storage_used'] > $tenant['storage_limit'];
@@ -258,6 +263,11 @@ class StorageManager {
             $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if ($stats) {
+                // Ensure numeric values are not null
+                $stats['total_storage_used'] = $stats['total_storage_used'] ?? 0;
+                $stats['total_storage_allocated'] = $stats['total_storage_allocated'] ?? 0;
+                $stats['avg_usage_percentage'] = $stats['avg_usage_percentage'] ?? 0;
+                
                 $stats['formatted_total_used'] = $this->formatStorageSize($stats['total_storage_used']);
                 $stats['formatted_total_allocated'] = $this->formatStorageSize($stats['total_storage_allocated']);
                 $stats['platform_usage_percentage'] = $stats['total_storage_allocated'] > 0 

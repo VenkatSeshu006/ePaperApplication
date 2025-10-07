@@ -20,10 +20,16 @@ define('PLATFORM_DB_NAME', 'epaper_saas_platform');
 define('PLATFORM_DOMAIN', 'aumverse.local');
 define('PLATFORM_PROTOCOL', 'http');
 
+// Tenant URL Structure - Path-based instead of subdomain
+define('TENANT_URL_STRUCTURE', 'path'); // 'path' or 'subdomain'
+
 // Base URLs and Paths
 define('PLATFORM_BASE_URL', 'http://aumverse.local/');
 define('PLATFORM_ADMIN_URL', PLATFORM_BASE_URL . 'platform-admin/');
-define('TENANT_BASE_URL', 'http://{subdomain}.aumverse.local/');
+
+// Tenant URLs - Path-based: aumverse.local/tenant_name
+define('TENANT_BASE_URL', PLATFORM_BASE_URL . '{tenant_name}/');
+define('TENANT_ADMIN_URL', PLATFORM_BASE_URL . '{tenant_name}/admin/');
 
 // Directory Paths
 define('ROOT_PATH', dirname(dirname(__DIR__)) . '/');

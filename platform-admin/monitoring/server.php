@@ -1,15 +1,19 @@
 <?php
-$page_title = "Server Usage Monitoring"; 
-require_once '../includes/header.php';
-
 // Check admin authentication
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
 if (!isset($_SESSION['platform_admin_id'])) {
     header("Location: ../login.php");
     exit();
 }
+
+require_once __DIR__ . '/../../shared/config/platform_config.php';
+require_once __DIR__ . '/../../shared/classes/DatabaseManager.php';
+
+$dbManager = DatabaseManager::getInstance();
+$pdo = $dbManager->getPlatformConnection();
 
 // Get server statistics
 function getServerStats() {
@@ -74,15 +78,23 @@ function getStorageByTenant() {
 
 function getSystemActivity() {
     global $pdo;
-    $stmt = $pdo->query("
-        SELECT al.action, al.target_type, al.details, al.created_at,
-               pa.first_name, pa.last_name
-        FROM audit_logs al
-        LEFT JOIN platform_admins pa ON al.admin_id = pa.id
-        ORDER BY al.created_at DESC
-        LIMIT 20
-    ");
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    // Check if audit_logs table exists
+    try {
+        $stmt = $pdo->query("
+            SELECT al.action, al.entity_type, al.entity_id, al.ip_address, al.created_at,
+                   pa.first_name, pa.last_name
+            FROM audit_logs al
+            LEFT JOIN platform_admins pa ON al.admin_id = pa.id
+            ORDER BY al.created_at DESC
+            LIMIT 20
+        ");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        // If table doesn't exist or there's an error, return empty array
+        error_log("Audit logs error: " . $e->getMessage());
+        return [];
+    }
 }
 
 function getPerformanceMetrics() {
@@ -122,26 +134,30 @@ $phpVersion = phpversion();
 $memoryLimit = ini_get('memory_limit');
 $maxExecutionTime = ini_get('max_execution_time');
 $uploadMaxFilesize = ini_get('upload_max_filesize');
+
+$page_title = "Server Usage Monitoring";
+include '../includes/header.php';
 ?>
 
-<div class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1>Server Usage Monitoring</h1>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="../index.php">Home</a></li>
-                    <li class="breadcrumb-item active">Server Monitoring</li>
-                </ol>
+<div class="content-wrapper">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Server Usage Monitoring</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="../index.php">Home</a></li>
+                        <li class="breadcrumb-item active">Server Monitoring</li>
+                    </ol>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<section class="content">
-    <div class="container-fluid">
+    <section class="content">
+        <div class="container-fluid">
         
         <!-- Server Overview -->
         <div class="row">
@@ -377,11 +393,18 @@ $uploadMaxFilesize = ini_get('upload_max_filesize');
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($recentActivity as $activity): ?>
+                                <?php if (empty($recentActivity)): ?>
                                     <tr>
-                                        <td>
-                                            <small><?= date('M j, H:i:s', strtotime($activity['created_at'])) ?></small>
+                                        <td colspan="5" class="text-center text-muted">
+                                            <i class="fas fa-info-circle"></i> No recent activity recorded
                                         </td>
+                                    </tr>
+                                <?php else: ?>
+                                    <?php foreach ($recentActivity as $activity): ?>
+                                        <tr>
+                                            <td>
+                                                <small><?= date('M j, H:i:s', strtotime($activity['created_at'])) ?></small>
+                                            </td>
                                         <td>
                                             <?= htmlspecialchars(($activity['first_name'] ?? 'System') . ' ' . ($activity['last_name'] ?? '')) ?>
                                         </td>
@@ -406,12 +429,22 @@ $uploadMaxFilesize = ini_get('upload_max_filesize');
                                                 <?= ucfirst(str_replace('_', ' ', $activity['action'])) ?>
                                             </span>
                                         </td>
-                                        <td><?= ucfirst($activity['target_type']) ?></td>
+                                        <td><?= ucfirst($activity['entity_type'] ?? 'N/A') ?></td>
                                         <td>
-                                            <small><?= htmlspecialchars($activity['details']) ?></small>
+                                            <small>
+                                                <?php 
+                                                if (isset($activity['entity_id']) && $activity['entity_id']) {
+                                                    echo 'ID: ' . htmlspecialchars($activity['entity_id']);
+                                                }
+                                                if (isset($activity['ip_address']) && $activity['ip_address']) {
+                                                    echo ' | IP: ' . htmlspecialchars($activity['ip_address']);
+                                                }
+                                                ?>
+                                            </small>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
@@ -419,8 +452,9 @@ $uploadMaxFilesize = ini_get('upload_max_filesize');
             </div>
         </div>
         
-    </div>
-</section>
+        </div>
+    </section>
+</div>
 
 <script>
 function refreshActivity() {

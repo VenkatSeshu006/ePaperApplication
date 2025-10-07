@@ -207,7 +207,7 @@ include '../includes/header.php';
                                         </td>
                                         <td>
                                             <span class="badge badge-<?php echo $tenant['is_over_limit'] ? 'danger' : ($tenant['is_warning_threshold'] ? 'warning' : 'success'); ?>">
-                                                <?php echo round($tenant['usage_percentage'], 1); ?>%
+                                                <?php echo round($tenant['usage_percentage'] ?? 0, 1); ?>%
                                             </span>
                                         </td>
                                         <td>
@@ -281,11 +281,11 @@ include '../includes/header.php';
                                 </tr>
                                 <tr>
                                     <td>Platform Usage:</td>
-                                    <td class="text-right"><?php echo round($platformStats['platform_usage_percentage'], 1); ?>%</td>
+                                    <td class="text-right"><?php echo round($platformStats['platform_usage_percentage'] ?? 0, 1); ?>%</td>
                                 </tr>
                                 <tr>
                                     <td>Average Tenant Usage:</td>
-                                    <td class="text-right"><?php echo round($platformStats['avg_usage_percentage'], 1); ?>%</td>
+                                    <td class="text-right"><?php echo round($platformStats['avg_usage_percentage'] ?? 0, 1); ?>%</td>
                                 </tr>
                             </table>
                         </div>

@@ -1,0 +1,59 @@
+# ePaper SaaS Platform - URL Rewriting for Path-Based Tenants
+# Enables URLs like: aumverse.local/tenant_name instead of tenant.aumverse.local
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    
+    # Don't rewrite if accessing real files or directories
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    
+    # Don't rewrite platform-admin URLs
+    RewriteRule ^platform-admin/ - [L]
+    
+    # Don't rewrite API URLs
+    RewriteRule ^api/ - [L]
+    
+    # Don't rewrite shared resources
+    RewriteRule ^shared/ - [L]
+    
+    # Don't rewrite assets
+    RewriteRule ^assets/ - [L]
+    
+    # Don't rewrite docs
+    RewriteRule ^docs/ - [L]
+    
+    # Don't rewrite installer
+    RewriteRule ^installer/ - [L]
+    
+    # Don't rewrite pricing, signup, checkout pages
+    RewriteRule ^(pricing|signup|checkout|signup-success)\.php$ - [L]
+    
+    # Don't rewrite test files
+    RewriteRule ^test.*\.php$ - [L]
+    
+    # Route tenant URLs to router
+    # Pattern: /tenant_name or /tenant_name/anything
+    RewriteRule ^([a-z0-9-]+)(/.*)?$ router.php [L,QSA]
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# PHP Settings
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 50M
+    php_value post_max_size 50M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+
+# Error Pages
+ErrorDocument 404 /404.php
+ErrorDocument 500 /500.php

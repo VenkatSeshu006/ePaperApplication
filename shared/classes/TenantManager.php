@@ -160,7 +160,8 @@ class TenantManager {
                 'success' => true,
                 'tenant_id' => $tenantId,
                 'subdomain' => $tenantData['subdomain'],
-                'admin_url' => TENANT_BASE_URL . $tenantData['subdomain'] . '/admin/',
+                'tenant_url' => $this->getTenantUrl($tenantData['subdomain']),
+                'admin_url' => $this->getTenantUrl($tenantData['subdomain'], true),
                 'credentials' => $autoGenerateCredentials ? [
                     'email' => $tenantData['admin_email'],
                     'password' => $generatedPassword
@@ -615,6 +616,30 @@ class TenantManager {
         $stmt = $platformConn->prepare("SELECT COUNT(*) FROM tenants WHERE subdomain = ?");
         $stmt->execute([$subdomain]);
         return $stmt->fetchColumn() > 0;
+    }
+    
+    /**
+     * Get tenant URL based on routing configuration
+     * @param string $subdomain The tenant subdomain/identifier
+     * @param bool $isAdmin Whether to return admin URL
+     * @return string The tenant URL
+     */
+    public function getTenantUrl($subdomain, $isAdmin = false) {
+        if (defined('TENANT_URL_FORMAT') && TENANT_URL_FORMAT === 'path') {
+            // Path-based routing: http://aumverse.local/tenant_name
+            $url = TENANT_BASE_URL . $subdomain;
+            if ($isAdmin) {
+                $url .= '/admin';
+            }
+            return $url . '/';
+        } else {
+            // Subdomain-based routing: http://tenant.aumverse.local/
+            $url = str_replace('{subdomain}', $subdomain, TENANT_BASE_URL);
+            if ($isAdmin) {
+                $url .= 'admin/';
+            }
+            return $url;
+        }
     }
     
     /**
