@@ -123,14 +123,18 @@ class TenantRouter {
      * Get tenant database name
      */
     public function getTenantDatabaseName() {
-        return $this->tenantData['database_name'] ?? null;
+        if (!$this->tenantData) {
+            return null;
+        }
+        $tenantId = $this->tenantData['id'] ?? null;
+        return $tenantId ? 'epaper_tenant_' . $tenantId : null;
     }
     
     /**
      * Get tenant ID
      */
     public function getTenantId() {
-        return $this->tenantData['tenant_id'] ?? null;
+        return $this->tenantData['id'] ?? null;
     }
     
     /**

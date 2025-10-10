@@ -156,11 +156,17 @@ class TenantManager {
                 }
             }
             
+            // Generate proper tenant URLs
+            $tenantSubdomain = $tenantData['subdomain'];
+            $tenantBaseUrl = str_replace('{tenant_name}', $tenantSubdomain, TENANT_BASE_URL);
+            $tenantAdminUrl = str_replace('{tenant_name}', $tenantSubdomain, TENANT_ADMIN_URL);
+            
             return [
                 'success' => true,
                 'tenant_id' => $tenantId,
-                'subdomain' => $tenantData['subdomain'],
-                'admin_url' => TENANT_BASE_URL . $tenantData['subdomain'] . '/admin/',
+                'subdomain' => $tenantSubdomain,
+                'admin_url' => $tenantAdminUrl,
+                'public_url' => $tenantBaseUrl,
                 'credentials' => $autoGenerateCredentials ? [
                     'email' => $tenantData['admin_email'],
                     'password' => $generatedPassword
@@ -367,16 +373,22 @@ class TenantManager {
             }
         }
         
-        // Copy ONLY essential config file (1 file instead of thousands!)
-        if (file_exists($sourcePath . '/config.php')) {
-            copy($sourcePath . '/config.php', $destPath . '/config.php');
-        }
-        
         // Create index redirects to use shared ePaper app
-        $adminIndexContent = "<?php\n// Redirect to shared ePaper admin\nrequire_once __DIR__ . '/../../ePaper/admin/index.php';\n";
+        // The TenantRouter already sets session variables before calling these files
+        // So we just need to redirect to the shared ePaper application
+        
+        // Admin index - redirect to shared admin
+        $adminIndexContent = "<?php\n";
+        $adminIndexContent .= "// Tenant context is already set by TenantRouter in session\n";
+        $adminIndexContent .= "// Just load the shared ePaper admin application\n";
+        $adminIndexContent .= "require_once __DIR__ . '/../../ePaper/admin/index.php';\n";
         file_put_contents($destPath . '/admin/index.php', $adminIndexContent);
         
-        $publicIndexContent = "<?php\n// Redirect to shared ePaper public\nrequire_once __DIR__ . '/../../ePaper/public/index.php';\n";
+        // Public index - redirect to shared public
+        $publicIndexContent = "<?php\n";
+        $publicIndexContent .= "// Tenant context is already set by TenantRouter in session\n";
+        $publicIndexContent .= "// Just load the shared ePaper public application\n";
+        $publicIndexContent .= "require_once __DIR__ . '/../../ePaper/public/index.php';\n";
         file_put_contents($destPath . '/public/index.php', $publicIndexContent);
         
         error_log("✓ Tenant application structure created in <1 second (no heavy copying!)");
@@ -388,6 +400,9 @@ class TenantManager {
     private function initializeTenantConfig($tenantId, $tenantData) {
         $tenant = $this->getTenantById($tenantId);
         $configPath = TENANTS_PATH . $tenant['subdomain'] . '/config.php';
+        
+        // Generate proper tenant URLs
+        $tenantBaseUrl = str_replace('{tenant_name}', $tenant['subdomain'], TENANT_BASE_URL);
         
         $configContent = "<?php\n";
         $configContent .= "// Tenant Configuration for: " . $tenant['company_name'] . "\n";
@@ -401,7 +416,10 @@ class TenantManager {
         $configContent .= "\$user = '" . DB_USERNAME . "';\n";
         $configContent .= "\$pass = '" . DB_PASSWORD . "';\n\n";
         
-        $configContent .= "define('BASE_URL', '" . TENANT_BASE_URL . $tenant['subdomain'] . "/');\n\n";
+        $configContent .= "// Tenant URLs (Path-based: aumverse.local/tenant_name/)\n";
+        $configContent .= "define('BASE_URL', '" . $tenantBaseUrl . "');\n";
+        $configContent .= "define('ADMIN_URL', '" . $tenantBaseUrl . "admin/');\n";
+        $configContent .= "define('PUBLIC_URL', '" . $tenantBaseUrl . "');\n\n";
         
         $configContent .= "try {\n";
         $configContent .= "    \$pdo = new PDO(\"mysql:host=\$host;dbname=\$db;charset=utf8mb4\", \$user, \$pass);\n";
